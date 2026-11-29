@@ -55,7 +55,7 @@ test('portão não mexe no beacon e libera só os arquivos exatos da landing', (
 
 test('robots.txt barra tudo menos a landing; sitemap só lista a landing', () => {
   const robots = ler('../public/robots.txt')
-  assert.match(robots, /User-agent: \*\nAllow: \/sobre\/\nAllow: \/llms\.txt\nAllow: \/sitemap\.xml\nDisallow: \/\n/)
+  assert.match(robots, /User-agent: \*\r?\nAllow: \/sobre\/\r?\nAllow: \/llms\.txt\r?\nAllow: \/sitemap\.xml\r?\nDisallow: \/\r?\n/)
   assert.match(robots, /Sitemap: https:\/\/fluxdiag\.biazin\.com\.br\/sitemap\.xml/)
   const mapa = ler('../public/sitemap.xml')
   assert.deepEqual([...mapa.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), ['https://fluxdiag.biazin.com.br/sobre/'])
