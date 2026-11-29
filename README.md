@@ -6,6 +6,13 @@ Editor web de **diagramas e fluxogramas** em quadro infinito (no estilo Miro / L
 Funciona **no navegador** e como **programa para Windows** (desktop). Sem servidor e sem conta: os
 diagramas ficam salvos no próprio computador e podem ser exportados/importados em arquivo.
 
+## Usar online
+
+**https://fluxdiag.biazin.com.br** — abre direto no navegador, sem instalar e sem conta. Na primeira
+visita (e de vez em quando) o site faz uma verificação rápida anti-robô: o navegador resolve uma
+pequena conta em cerca de um segundo, sem coletar nada e sem serviço de terceiros. A
+[página de apresentação](https://fluxdiag.biazin.com.br/sobre/) não passa pela verificação.
+
 ## Baixar (Windows)
 
 Na página de [Releases](https://github.com/RicardoBiazin/FluxDiag/releases/latest):
@@ -58,11 +65,25 @@ npm run release    # testa tudo, empacota, testa o .exe e publica a Release vX.Y
 npm run release -- --verificar   # só confere a versão e mostra o texto da Release
 ```
 
+## Site e portão anti-robô
+
+A versão web é publicada no Netlify (`netlify.toml`). Uma Edge Function
+(`netlify/edge-functions/portao.ts`, lógica em `src/portao/`) barra robôs: quem chega sem o cookie
+`fd_passe` recebe uma prova de trabalho (SHA-256, ~1 s num PC) e a troca pelo cookie, que vale
+7 dias para aquele navegador. Ficam livres sem cookie só `/sobre/` (landing indexável),
+`robots.txt`, `sitemap.xml`, `llms.txt` e os ícones; o editor não é indexado.
+
+- Variável obrigatória no Netlify: `PORTAO_SEGREDO` (sem ela o site responde 500 de propósito).
+  `REDIRECIONAR_DOMINIO=1` faz o `fluxdiag.netlify.app` redirecionar (301) para o domínio oficial.
+- Publicar: `netlify deploy --build --prod`. Conferir o site no ar: `npm run fumaca`
+  (ou `node scripts/fumaca.mjs --url=https://...`).
+- O `vite preview` (e o `FluxDiag.bat`) já servem os mesmos cabeçalhos de CSP do `netlify.toml`.
+
 ## Testes
 
 ```bash
-npm test           # unitários (vitest): geometria, modelo, store
-npm run test:e2e   # ponta a ponta (Playwright, Chromium): desenhar, conectar, salvar, apresentar, exportar
+npm test           # unitários (vitest): geometria, modelo, store, portão anti-robô, CSP e landing
+npm run test:e2e   # ponta a ponta (Playwright, Chromium): desenhar, conectar, salvar, apresentar, exportar (com a CSP do site)
 npm run test:desktop                                   # mesma ideia, dirigindo a janela do Electron
 FLUXDIAG_EXE=release/win-unpacked/FluxDiag.exe npx playwright test -c playwright.desktop.config.ts
                                                        # testa o executável já empacotado
@@ -80,6 +101,9 @@ src/
   lib/templates.ts    modelos (exemplo de fluxo com 3 slides)
   store.ts            estado (zustand) com histórico de desfazer
   components/         Canvas, Toolbar, Properties, SlidesPanel, Presenter, ...
+src/portao/          prova de trabalho e página do desafio do portão anti-robô
+netlify/edge-functions/portao.ts   Edge Function do portão
+public/sobre/         landing indexável (SEO), fora do portão
 electron/main.cjs     janela desktop (carrega o mesmo dist/, links externos vão para o navegador)
 ```
 

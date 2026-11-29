@@ -229,3 +229,25 @@ test('sem erros no console', async ({ page }) => {
   await page.getByTestId('tpl-slides').click()
   expect(errors).toEqual([])
 })
+
+// O preview serve os mesmos cabeçalhos do netlify.toml (CSP): exportar não pode violá-la.
+test('exportar PNG, SVG e slides em PDF não viola a CSP', async ({ page }) => {
+  const erros: string[] = []
+  page.on('pageerror', (e) => erros.push(e.message))
+  page.on('console', (m) => m.type() === 'error' && erros.push(m.text()))
+  await fresh(page)
+  for (const label of ['Vetor SVG', 'Imagem PNG']) {
+    await page.getByTestId('export').click()
+    await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: label }).click()])
+  }
+  await page.getByTestId('export').click()
+  await page.getByRole('button', { name: /Slides em PDF/ }).click()
+  // A página de impressão é um iframe que dura ~1,3 s: confere que o <style> dela valeu.
+  const display = await page.waitForFunction(() => {
+    const doc = document.querySelector('iframe')?.contentDocument
+    const pagina = doc?.querySelector('.page')
+    return pagina ? getComputedStyle(pagina).display : null
+  }, undefined, { timeout: 5000 })
+  expect(await display.jsonValue()).toBe('flex')
+  expect(erros).toEqual([])
+})

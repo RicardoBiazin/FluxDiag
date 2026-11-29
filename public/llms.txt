@@ -1,0 +1,19 @@
+# FluxDiag
+
+> Editor de diagramas e fluxogramas em quadro infinito (no estilo Miro, Lucid e FigJam), de código aberto (MIT). Tem formas de fluxograma, sólidos 3D, conectores presos às formas e modo apresentação: os frames do quadro viram slides. Exporta PNG, SVG, PDF e arquivo .fluxdiag.json. Funciona no navegador e no Windows, sem conta e sem servidor. Criado por Ricardo Biazin (biazin.com.br).
+
+O editor web é protegido contra robôs, então a descrição completa está na página de apresentação.
+
+## Apresentação
+
+- [FluxDiag: apresentação e recursos](https://fluxdiag.biazin.com.br/sobre/): o que o programa faz, formatos de exportação e como baixar.
+
+## Downloads e código
+
+- [Versão para Windows](https://github.com/RicardoBiazin/FluxDiag/releases/latest): instalador e versão portátil.
+- [Código-fonte](https://github.com/RicardoBiazin/FluxDiag): licença MIT.
+- [Página da ferramenta em biazin.com.br](https://biazin.com.br/ferramentas/fluxdiag/): descrição, requisitos e perguntas frequentes.
+
+## Autor
+
+- Ricardo Biazin, RVJV Soluções Corporativas (Florianópolis/SC). [LinkedIn](https://www.linkedin.com/in/ricardo-biazin/). [Outras ferramentas gratuitas](https://biazin.com.br/).

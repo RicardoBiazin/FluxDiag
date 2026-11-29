@@ -3,6 +3,18 @@
 Formato: uma seção por versão. O `npm run release` usa a seção da versão do `package.json`
 como texto da Release no GitHub.
 
+## [0.5.0] - 2026-11-29
+
+- **Versão web no ar em https://fluxdiag.biazin.com.br** (Netlify), com **portão anti-robô**: uma
+  Edge Function pede uma prova de trabalho (~1 s) a quem chega sem o cookie `fd_passe`, sem serviço de
+  terceiros e sem coletar dados. O editor fica fora dos buscadores.
+- **Landing indexável** em `/sobre/` (descrição, perguntas frequentes e dados estruturados), mais
+  `robots.txt`, `sitemap.xml` e `llms.txt`.
+- Cabeçalhos de segurança (CSP, HSTS, etc.) no `netlify.toml`; o `vite preview` e o
+  `FluxDiag.bat` passam a servir a mesma CSP, e o teste e2e confere que exportar PNG, SVG e PDF não a viola.
+- `npm run fumaca` confere o site publicado: portão, cookie, editor, exportação e CSP.
+- O instalador e o portátil do Windows não levam os arquivos da landing.
+
 ## [0.4.1] - 2026-10-24
 
 - electron-builder 26.18.0 (gerador do instalador e do portátil). Todas as dependências na
