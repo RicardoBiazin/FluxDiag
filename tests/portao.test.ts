@@ -142,14 +142,21 @@ test("Edge Function: desafio, verificação, cookie e passagem", { timeout: 60_0
   assert.match(r.headers.get("content-type")!, /javascript/);
   // 4. robots.txt, sitemap, icones e a landing /sobre/ passam sem cookie, e sem noindex.
   for (const livre of ["/robots.txt", "/llms.txt", "/sitemap.xml", "/favicon.svg", "/favicon.ico", "/sobre", "/sobre/",
-    "/sobre/index.html", "/sobre/sobre.css"]) {
+    "/sobre/index.html", "/sobre/sobre.css", "/sobre/og.png"]) {
     c = contexto();
     r = await portao(new Request("https://site.exemplo" + livre, { headers: { "user-agent": "Googlebot/2.1" } }), c.ctx);
     assert.equal(c.chamou(), true, livre);
     assert.equal(r.headers.get("x-robots-tag"), null, `${livre} indexável`);
   }
+  // A imagem de compartilhamento precisa chegar aos robos de redes sociais (Twitterbot, facebookexternalhit, WhatsApp).
+  for (const bot of ["Twitterbot/1.0", "facebookexternalhit/1.1", "WhatsApp/2.23", "Slackbot-LinkExpanding 1.0"]) {
+    c = contexto();
+    r = await portao(new Request("https://site.exemplo/sobre/og.png", { headers: { "user-agent": bot, accept: "image/*" } }), c.ctx);
+    assert.equal(c.chamou(), true, bot);
+    assert.equal(r.headers.get("x-robots-tag"), null, `${bot} og.png indexável`);
+  }
   // ...mas so' os arquivos exatos da landing: o resto continua barrado.
-  for (const preso of ["/sobre/../assets/x.js", "/sobre/outra.html", "/sobrex", "/sitemap.xml.js"]) {
+  for (const preso of ["/sobre/../assets/x.js", "/sobre/outra.html", "/sobre/og.png.js", "/sobre/outra.png", "/sobrex", "/sitemap.xml.js"]) {
     c = contexto();
     await portao(new Request("https://site.exemplo" + preso, { headers: { "user-agent": "Googlebot/2.1" } }), c.ctx);
     assert.equal(c.chamou(), false, preso);

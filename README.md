@@ -71,7 +71,7 @@ A versão web é publicada no Netlify (`netlify.toml`). Uma Edge Function
 (`netlify/edge-functions/portao.ts`, lógica em `src/portao/`) barra robôs: quem chega sem o cookie
 `fd_passe` recebe uma prova de trabalho (SHA-256, ~1 s num PC) e a troca pelo cookie, que vale
 7 dias para aquele navegador. Ficam livres sem cookie só `/sobre/` (landing indexável),
-`robots.txt`, `sitemap.xml`, `llms.txt` e os ícones; o editor não é indexado.
+`robots.txt`, `sitemap.xml`, `llms.txt`, os ícones e a imagem de compartilhamento `/sobre/og.png`; o editor não é indexado.
 
 - Variável obrigatória no Netlify: `PORTAO_SEGREDO` (sem ela o site responde 500 de propósito).
   `REDIRECIONAR_DOMINIO=1` faz o `fluxdiag.netlify.app` redirecionar (301) para o domínio oficial.

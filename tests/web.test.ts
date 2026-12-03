@@ -43,6 +43,28 @@ test('landing /sobre/: indexável, canônica, beacon único e sem script embutid
   assert.deepEqual(grafo.map((g: { '@type': string }) => g['@type']), ['WebApplication', 'FAQPage'])
 })
 
+test('landing /sobre/: og:image absoluta aponta para um PNG 1200x630 que existe e o portão libera', () => {
+  const html = ler('../public/sobre/index.html')
+  const meta = (atributo: string, nome: string) =>
+    html.match(new RegExp(`<meta ${atributo}="${nome}" content="([^"]*)">`))?.[1]
+  const url = meta('property', 'og:image')
+  assert.equal(url, 'https://fluxdiag.biazin.com.br/sobre/og.png')
+  assert.equal(meta('name', 'twitter:image'), url)
+  assert.equal(meta('name', 'twitter:card'), 'summary_large_image')
+  assert.equal(meta('property', 'og:image:width'), '1200')
+  assert.equal(meta('property', 'og:image:height'), '630')
+  assert.ok((meta('property', 'og:image:alt') ?? '').length > 10)
+  assert.equal(meta('property', 'og:url'), 'https://fluxdiag.biazin.com.br/sobre/')
+  assert.equal(meta('property', 'og:type'), 'website')
+  assert.ok(meta('property', 'og:title') && meta('property', 'og:description'))
+  const png = readFileSync(new URL('../public' + new URL(url!).pathname, import.meta.url))
+  assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10])
+  assert.equal(png.readUInt32BE(16), 1200)
+  assert.equal(png.readUInt32BE(20), 630)
+  assert.ok(png.length < 300 * 1024, `og.png com ${png.length} bytes`)
+  assert.ok(ler('../netlify/edge-functions/portao.ts').includes(String.raw`sobre\/og\.png`))
+})
+
 test('o app não carrega o beacon (o editor fica sem rastreamento, e o desktop também)', () => {
   assert.doesNotMatch(ler('../index.html'), /cloudflareinsights/i)
 })

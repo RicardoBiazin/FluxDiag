@@ -3,6 +3,16 @@
 Formato: uma seção por versão. O `npm run release` usa a seção da versão do `package.json`
 como texto da Release no GitHub.
 
+## [0.5.1] - 2026-12-03
+
+- **Imagem de compartilhamento** (`og:image`, 1200x630) na landing `/sobre/`: ao colar o link em
+  redes sociais e mensageiros aparece o cartão do FluxDiag. O arquivo `public/sobre/og.png` é
+  liberado pelo portão para robôs; a landing ganhou `og:image:width/height/alt` e `twitter:card`
+  `summary_large_image` com `twitter:image`.
+- Testes novos: o `og:image` aponta para um PNG 1200x630 (menos de 300 KB) que existe, e o portão
+  deixa Twitterbot, facebookexternalhit, WhatsApp e Slackbot baixarem a imagem sem cookie.
+- Só a parte web mudou; o instalador e o portátil do Windows não levam a landing.
+
 ## [0.5.0] - 2026-11-29
 
 - **Versão web no ar em https://fluxdiag.biazin.com.br** (Netlify), com **portão anti-robô**: uma
